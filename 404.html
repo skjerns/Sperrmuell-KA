@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seite nicht gefunden – Sperrmüll in Karlsruhe</title>
+<script>
+  // old links pointed to /<jahr>_<monat>_<name>/map_<tt>_<mm>_<jjjj>.html,
+  // send them to the matching day on the new page
+  (function () {
+    var p = location.pathname;
+    var m = /^(.*?\/)(\d{4})_\d\d_[^/]+\/(?:map_(\d\d)_(\d\d)_(\d{4})\.html)?/.exec(decodeURI(p));
+    if (m) location.replace(m[1] + '#' + (m[3] ? m[5] + '-' + m[4] + '-' + m[3] : m[2]));
+  })();
+</script>
+<style>body{font:1.1rem/1.5 system-ui,sans-serif;margin:3rem auto;max-width:34rem;padding:0 1rem;color:#2a2e31}</style>
+</head>
+<body>
+<h1>Diese Seite gibt es nicht</h1>
+<p>Alle Termine findest du auf der <a href="/Sperrmuell-KA/">Übersichtskarte</a>.</p>
+</body>
+</html>

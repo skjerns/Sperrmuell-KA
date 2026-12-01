@@ -1,9 +1,19 @@
 # -*- coding: utf-8 -*-
 """
+Scrape the street bulk-waste dates (Straßensperrmüll) from the Karlsruhe
+waste calendar and write them to kalender/<year>.json.
+
+usage: python 0_Sperrmuell_extractor.py [year]
+
+Note: Karlsruhe stops street bulk-waste collection on 1 January 2027,
+so 2026 is the last year with data to scrape.
+
 Created on Fri Aug 10 19:34:46 2018
 
 @author: josch
 """
+import os
+import sys
 import json
 import requests
 import re
@@ -13,18 +23,20 @@ from urllib.parse   import quote
 from joblib import Parallel, delayed
 from bs4 import BeautifulSoup
 from joblib.memory import Memory
-import ssl
-import warnings
-from commons import YEAR
+from datetime import date
+from commons import KALENDER_DIR
 
-mem = Memory('.')
-warnings.filterwarnings("ignore", module='urllib3')
+mem = Memory('joblib')  # keep the cache (and joblib's .gitignore) out of code/
 
 
 if __name__ == '__main__':
+    YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else date.today().year
     akal_php = f'https://web4.karlsruhe.de/service/abfall/akal/akal_{YEAR}.php'
 
-    response = requests.get(akal_php, verify=False)
+    response = requests.get(akal_php)
+    # the city redirects all akal_<year>.php to one page. POSTing to the
+    # old url would be turned into a GET by the redirect, so use the target
+    akal_php = response.url
 
     streets = response.text.split('strassen_liste = ')[1].split(';')[0].replace(',]', ']')
     streets = streets.replace("'", '"')
@@ -57,7 +69,7 @@ if __name__ == '__main__':
                         'anzeigen': 'anzeigen',
                         'ladeort': '1',
                         }
-                response = requests.post(akal_php, params=params, data=data, verify=False)
+                response = requests.post(akal_php, params=params, data=data)
                 assert response.ok
             except Exception as e:
                 print(f'ERROR fetching {street} {number}: {e}')
@@ -88,6 +100,7 @@ if __name__ == '__main__':
 
     streets = [x.replace('ß', 'ss') for x in streets]
 
+    dates = [d if d.endswith(str(YEAR)) else 'unbekannt' for d in dates]
     liste = {x:[] for x in sorted(set(dates), key=lambda x:x[-4:] + x[3:5] + x[:2])}
 
     for street, datum in zip(streets, dates, strict=True):
@@ -95,5 +108,6 @@ if __name__ == '__main__':
     if 'unbekannt' in liste:
         del liste["unbekannt"]
 
-    with open('sperrmuellkalender.json', 'w') as f:
+    assert liste, f'no street collection dates for {YEAR} found'
+    with open(os.path.join(KALENDER_DIR, f'{YEAR}.json'), 'w', encoding='utf-8') as f:
         json.dump(liste, f, ensure_ascii=False, indent=4)

@@ -1,50 +1,73 @@
-
-
-<html>
-
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sperrmüll in Karlsruhe – Termine nach Tagen</title>
+<meta name="description" content="Alle Termine für Straßensperrmüll in Karlsruhe, nach Tagen sortiert und auf der Karte. Archiv 2022 bis 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e3640d'/%3E%3Crect x='3' y='7' width='10' height='6' fill='%232a2e31'/%3E%3Crect x='5' y='4' width='6' height='3' fill='%232a2e31'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
 <body>
+<div class="layout">
+  <aside class="side">
+    <header class="masthead">
+      <h1>Sperrmüll in Karlsruhe</h1>
+      <p class="lede">Wann in welcher Straße Sperrmüll steht, nach Tagen sortiert und auf der Karte.</p>
+      <nav class="years" aria-label="Jahr wählen" id="years"></nav>
+    </header>
 
-<h2>Sperrmüllkalender Karlsruhe nach Datum für 2026</h2>
-Es gibt jetzt auch eine <b>interaktive Karte</b>:<br><br> <li>klicke hier --> <a href="./interactive_map.html"> <b>interaktive Karte</b></a></li>
-<p>
+    <section class="notice" aria-labelledby="notice-title">
+      <h2 id="notice-title">Ab 2027 kein Straßensperrmüll mehr</h2>
+      <p>Die Stadt stellt den Straßensperrmüll zum 1.&nbsp;Januar 2027 im ganzen Stadtgebiet ein.
+        Stattdessen kann jeder Haushalt zweimal im Jahr kostenlos Sperrmüll auf Abruf bestellen,
+        telefonisch unter 115 oder online.
+        Diese Seite bleibt als Archiv der Termine von 2022 bis 2026 online.</p>
+      <p class="notice-links">
+        <a href="https://www.karlsruhe.de/fileadmin/user_upload/01_Stadt_Rathaus/018_Aktuelles_Newsroom/TSK/20260624_Pressemeldung_Neuausrichtung_Sperrmuellsammlung.pdf">Pressemeldung der Stadt vom 24.&nbsp;Juni 2026 (PDF)</a>
+        <a href="https://tsk.karlsruhe.de/unsere-leistungen/formulare/sperrmuell-auftragsannahme">Sperrmüll auf Abruf anmelden</a>
+      </p>
+    </section>
 
-<br>Ansonsten wie gewohnt hier die Ordner per Monat:
-<li><a href=".">[parent directory]</a></li>
+    <section class="search" role="search">
+      <label for="q">Straße suchen</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="z.&nbsp;B. Kaiserstraße">
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
 
-<br>
+    <section class="calendar" aria-labelledby="cal-title">
+      <h2 id="cal-title" class="visually-hidden">Kalender</h2>
+      <div id="calendar" class="months"></div>
+      <p class="legend"><span class="swatch"></span> Tag mit Sperrmüll, zum Anzeigen anklicken</p>
+    </section>
 
-    <li><a href="./2026_01_Januar/">./2026_01_Januar/</a></li>
+    <footer class="colophon">
+      <p>Termine aus dem Abfuhrkalender der Stadt Karlsruhe, alle Angaben ohne Gewähr.
+        Einzelne Straßen ohne bekannte Lage fehlen auf der Karte, stehen aber in der Liste.</p>
+      <p>Nach einer Idee von J.&nbsp;Schmidt („Sperrmüll nach Tagen in Karlsruhe“).
+        Fehler gefunden? <a href="https://github.com/skjerns/Sperrmuell-KA/issues">Schreib ein Issue auf GitHub</a>
+        oder eine Mail an skjerns [ät] mailbox [punkt] org.</p>
+    </footer>
+  </aside>
 
-    <li><a href="./2026_02_Februar/">./2026_02_Februar/</a></li>
+  <div id="map" class="map" aria-label="Karte von Karlsruhe"></div>
 
-    <li><a href="./2026_03_März/">./2026_03_März/</a></li>
+  <section id="day" class="day" aria-live="polite">
+    <div class="day-head">
+      <button type="button" class="step" id="prev" aria-label="Vorheriger Termin" title="Vorheriger Termin (Pfeil links)">‹</button>
+      <div class="day-title">
+        <h2 id="day-date">Termine werden geladen</h2>
+        <p id="day-meta"></p>
+      </div>
+      <button type="button" class="step" id="next" aria-label="Nächster Termin" title="Nächster Termin (Pfeil rechts)">›</button>
+    </div>
+    <ul id="streets" class="streets"></ul>
+  </section>
+</div>
 
-    <li><a href="./2026_04_April/">./2026_04_April/</a></li>
-
-    <li><a href="./2026_05_Mai/">./2026_05_Mai/</a></li>
-
-    <li><a href="./2026_06_Juni/">./2026_06_Juni/</a></li>
-
-    <li><a href="./2026_07_Juli/">./2026_07_Juli/</a></li>
-
-    <li><a href="./2026_09_September/">./2026_09_September/</a></li>
-
-    <li><a href="./2026_10_Oktober/">./2026_10_Oktober/</a></li>
-
-    <li><a href="./2026_11_November/">./2026_11_November/</a></li>
-
-    <li><a href="./2026_12_Dezember/">./2026_12_Dezember/</a></li>
-
-    <li><a href="./code/">./code/</a></li>
-
-    <li><a href=".gitignore">.gitignore</a></li>
-
-    <li><a href="README.md">README.md</a></li>
-
-    <li><a href="interactive_map.html">interactive_map.html</a></li>
-
-</p>
-
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/app.js"></script>
 </body>
-
 </html>
